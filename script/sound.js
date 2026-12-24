@@ -121,6 +121,8 @@ const Sound = (() => {
     get on() { return on; },
     get meter() { return meter; },
     play(name) { if (on && ac.state === 'running' && often(name, GAPS[name] || 0.1)) sfx[name](ac.currentTime + 0.01); },
+    // phones stop the sound for calls and alarms: the next touch or key brings it back
+    wake() { if (on && ac.state !== 'running') ac.resume().catch(() => {}); },
     async toggle(want = !on) {
       if (want && !ac) build();
       on = want;

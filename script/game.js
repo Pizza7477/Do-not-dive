@@ -21,6 +21,12 @@ const ctx = canvas.getContext('2d', { alpha: false });
 const depthEl = document.getElementById('depth');
 const hintEl = document.getElementById('hint');
 
+// older phones cannot draw rounded boxes by themselves
+if (!ctx.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r = 0) {
+  this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
+  this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+};
+
 // ---- small helpers ----
 const { sin, cos, abs, min, max, PI, hypot, floor, atan2 } = Math;
 const clamp = (v, a, b) => max(a, min(b, v));
@@ -88,14 +94,20 @@ addEventListener('resize', resize);
 // ---- controls ----
 const keys = new Set();
 const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ShiftLeft: 'fast', ShiftRight: 'fast', Space: 'down' };
-addEventListener('keydown', (e) => { if (state === 'menu') return; const k = KEYMAP[e.code]; if (k && !e.metaKey && !e.ctrlKey) { keys.add(k); e.preventDefault(); } });
-addEventListener('keyup', (e) => { const k = KEYMAP[e.code]; if (k) keys.delete(k); });
+addEventListener('keydown', (e) => { if (state === 'menu') return; const k = KEYMAP[e.code]; if (k && !e.metaKey && !e.ctrlKey && !e.altKey) { keys.add(k); e.preventDefault(); } });
+addEventListener('keyup', (e) => {
+  if (e.key === 'Meta') keys.clear();        // a Mac does not report keys let go while Cmd is down
+  const k = KEYMAP[e.code]; if (k) keys.delete(k);
+});
 addEventListener('blur', () => { keys.clear(); pointer = null; });
 let pointer = null, wheel = 0;
-canvas.addEventListener('pointerdown', (e) => { pointer = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.focus(); });
-canvas.addEventListener('pointermove', (e) => { if (pointer) pointer = e.buttons ? { x: e.clientX, y: e.clientY } : null; });
-for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { pointer = null; });
-canvas.addEventListener('wheel', (e) => { wheel = clamp(wheel + e.deltaY * 0.012, -1.6, 1.6); e.preventDefault(); }, { passive: false });
+canvas.addEventListener('pointerdown', (e) => {
+  if (pointer) return;                       // the first finger steers, extra fingers are ignored
+  pointer = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); canvas.focus();
+});
+canvas.addEventListener('pointermove', (e) => { if (pointer?.id === e.pointerId) pointer = e.buttons ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null; });
+for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { if (pointer?.id === e.pointerId) pointer = null; });
+canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (state !== 'menu') wheel = clamp(wheel + e.deltaY * 0.012, -1.6, 1.6); }, { passive: false });
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 hintEl.textContent = matchMedia('(pointer: coarse)').matches
   ? 'Touch and hold below him to swim down.'
@@ -537,13 +549,13 @@ function otherDiver() {
       if (this.step === 'wait') { if (depthOf(me.y) > 291) next('come'); return; }
       const c = this.clock, act = ACTS[this.step];
       let tx = me.x + s * min(150, W * 0.24), ty = me.y - 6, top = faster(520) + 60;
-      if (this.step === 'come') { if (hypot(tx - this.x, ty - this.y) < 45) next('stare'); }
+      if (this.step === 'come') { if (hypot(tx - this.x, ty - this.y) < 60) next('stare'); }
       else if (act) { if (c > act[0]) { next(act[1]); if (act[1] === 'facepalm') Sound.play('facepalm'); if (act[1] === 'shake') Sound.play('sigh'); if (act[1] === 'shake') for (let i = 0; i < 16; i++) addBubble(...mouth(this), i * 0.05); } }   // a long sigh
       else {
         tx = this.x + s * 900; ty = this.y - 420; top = faster(560);
         if (abs(this.x - cam.x) > W / 2 + 300 || abs(this.y - cam.y) > H / 2 + 400) { this.gone = true; return; }
       }
-      const dx = tx - this.x, dy = ty - this.y, d = hypot(dx, dy) || 1, v = min(top, d * 2.6 + (act ? hypot(me.vx, me.vy) : 0) * min(1, d / 60));
+      const dx = tx - this.x, dy = ty - this.y, d = hypot(dx, dy) || 1, v = min(top, d * 2.6 + (this.step === 'leave' ? 0 : hypot(me.vx, me.vy)) * min(1, d / 60));
       this.vx += (dx / d * v - this.vx) * ease(3.4, dt); this.vy += (dy / d * v - this.vy) * ease(3.4, dt);
       this.x += this.vx * dt; this.y += this.vy * dt;
       this.speed = hypot(this.vx, this.vy); this.kick += dt * (1.6 + this.speed / 48);
@@ -836,7 +848,10 @@ startBtn.addEventListener('click', () => {
   Sound.play('click'); state = 'jump'; keys.clear(); document.body.className = 'jumping'; canvas.focus();
 });
 document.getElementById('open-about').addEventListener('click', () => { Sound.play('click'); about.showModal(); });
-about.addEventListener('click', (e) => { if (e.target === about) about.close(); });   // click outside to close
+about.addEventListener('click', (e) => {     // click outside to close
+  const b = about.getBoundingClientRect();
+  if (e.target === about && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)) about.close();
+});
 
 // the sensible choice. It is not much of a game.
 const obeyBtn = document.getElementById('obey');
@@ -851,13 +866,15 @@ document.addEventListener('visibilitychange', () => { document.title = !document
 // ---- sound button (or the M key) ----
 const soundBtn = document.getElementById('sound');
 async function toggleSound() {
-  await Sound.toggle();
+  const ready = Sound.toggle();              // the button changes at once, even if the phone is slow to start the sound
   soundBtn.setAttribute('aria-pressed', Sound.on); soundBtn.querySelector('span').textContent = Sound.on ? 'Sound on' : 'Sound off';
+  await ready;
   Sound.play('click');
   if (state !== 'menu') canvas.focus();
 }
 soundBtn.addEventListener('click', toggleSound);
-addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.metaKey && !e.ctrlKey) toggleSound(); });
+addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) toggleSound(); });
+for (const n of ['pointerup', 'keydown']) addEventListener(n, () => Sound.wake());
 
 resize();
 loadPics().then(() => { for (let i = 0; i < 40 && animals.length < FISH_COUNT; i++) addAnimal(true); document.body.classList.add('ready'); requestAnimationFrame(frame); });

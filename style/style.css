@@ -102,3 +102,4 @@ nav.menu { bottom: calc(max(5vh, 40px) + env(safe-area-inset-bottom, 0px)); }
 .for-touch { display: none; }
 @media (pointer: coarse) { dialog .for-keys { display: none; } dialog .for-touch { display: grid; } }
 #about-title { outline: none; }   /* gets focus so the pop-up opens at the top */
+noscript { position: fixed; left: 24px; right: 24px; top: 45%; text-align: center; }
