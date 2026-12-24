@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Do Not Dive</title>
+  <meta name="description" content="There is nothing down there. We checked. A diving game about ignoring clear instructions.">
+  <link rel="stylesheet" href="style/style.css">
+</head>
+<body>
+  <canvas id="sea" tabindex="0" role="img" aria-label="Do Not Dive: an underwater game. Swim the diver down with the arrow keys."></canvas>
+  <div class="depth" aria-hidden="true"><span id="depth">0</span> m</div>
+  <button id="sound" class="sound" aria-pressed="false" title="Sound (M)">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z" fill="currentColor"/><path class="waves" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="cross" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>
+    <span>Sound off</span>
+  </button>
+  <p class="hint" id="hint"></p>
+
+  <nav class="menu" aria-label="Main menu">
+    <button id="start" class="plank big" autofocus>Dive anyway</button>
+    <button id="obey" class="plank">Obey the sign</button>
+    <button id="open-about" class="plank small">About</button>
+  </nav>
+  <p class="smallprint">No animals were harmed<span class="more"> in the making of this game</span>. One pufferfish was mildly inconvenienced.<span class="more"> Please do not take any of this seriously. We didn’t.</span></p>
+
+  <dialog id="about" aria-labelledby="about-title">
+    <h2 id="about-title">About Do Not Dive</h2>
+    <p class="quote">“Welcome aboard. We have absolutely no idea what we’re doing.”</p>
+    <p>There was a sign. It was very clear. You are going down anyway, for no prize, no score and no reason. The deeper you go, the less sense it makes.</p>
+    <h3>Is it finished?</h3>
+    <p>No. You can play the first 500 metres now. The rest is still being dug, and nobody has asked the diggers for a date.</p>
+    <h3>Who made this?</h3>
+    <dl>
+      <dt>Idea, jokes and direction</dt><dd id="creator">Someone who should have been doing something else, PG</dd>
+      <dt>Code, drawings and music</dt><dd>Made with Claude</dd>
+      <dt>Inspired by</dt><dd>The wonderfully odd games on Neal.fun</dd>
+      <dt>Fish</dt><dd>Unpaid</dd>
+    </dl>
+    <p class="rights">© 2026 PG. All rights reserved. All wrongs also reserved.</p>
+    <form method="dialog"><button class="plank">Close</button></form>
+  </dialog>
+
+  <noscript>Do Not Dive needs JavaScript. Without it, you are obeying the sign.</noscript>
+  <script src="script/art.js"></script>
+  <script src="script/sound.js"></script>
+  <script src="script/game.js"></script>
+</body>
+</html>
