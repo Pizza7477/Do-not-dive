@@ -96,3 +96,9 @@ nav.menu { bottom: calc(max(5vh, 40px) + env(safe-area-inset-bottom, 0px)); }
 }
 @media (max-height: 480px) and (min-width: 520px) { nav.menu { bottom: calc(26px + env(safe-area-inset-bottom, 0px)); } }
 @media (prefers-reduced-motion: reduce) { .smallprint { transition: none; } }
+
+/* ---- how to play: shows the controls for the device being used ---- */
+.how { font-size: .9rem; }
+.for-touch { display: none; }
+@media (pointer: coarse) { dialog .for-keys { display: none; } dialog .for-touch { display: grid; } }
+#about-title { outline: none; }   /* gets focus so the pop-up opens at the top */
