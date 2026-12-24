@@ -18,6 +18,9 @@ There is no prize, no score and no reason. The deeper you go, the less sense it 
 
 You can also choose **Obey the sign**. It is not much of a game.
 
+You can use the following link to play:
+https://do-not-dive.pg77.workers.dev/
+
 ## Is it finished?
 
 No. The first 500 metres are open. The rest is still being dug, and nobody has asked the diggers for a date.
